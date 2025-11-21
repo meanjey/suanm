@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天机 · 命理宗师系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ink-black: #050505;
+            --ink-light: #1a1a1a;
+            --gold-main: #C8AA6E;
+            --gold-hover: #E6C88B;
+            --text-gray: #888888;
+            --paper-bg: #F5F5F0;
+            
+            /* 五行色 (低饱和度高级感) */
+            --wood: #4A7C59; /* 松石绿 */
+            --fire: #C64F4F; /* 丹砂红 */
+            --earth: #8D7B68; /* 沉香褐 */
+            --metal: #A0A0A0; /* 银灰 */
+            --water: #4B6E8A; /* 黛蓝 */
+        }
+
+        body {
+            background-color: var(--ink-black);
+            color: #e5e5e5;
+            font-family: 'Noto Serif SC', serif;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231a1a1a' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+        /* 玻璃拟态面板 */
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(200, 170, 110, 0.15);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* 竖排文字类 */
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.2em;
+        }
+
+        /* 八字核心大字 */
+        .bazi-char {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            font-family: 'Ma Shan Zheng', cursive; /* 书法体 */
+        }
+
+        /* 胶囊标签 */
+        .pill {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* 按钮特效 */
+        .btn-gold {
+            background: linear-gradient(135deg, #C8AA6E 0%, #8E7038 100%);
+            color: #1a0b00;
+            transition: all 0.3s ease;
+        }
+        .btn-gold:hover {
+            filter: brightness(1.2);
+            transform: translateY(-1px);
+            box-shadow: 0 0 15px rgba(200, 170, 110, 0.3);
+        }
+
+        /* 选项卡选中态 */
+        .tab-active {
+            color: var(--gold-main);
+            border-bottom: 2px solid var(--gold-main);
+        }
+        
+        /* 动画 */
+        @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .anim-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4">
+
+    <!-- 顶部标题 -->
+    <header class="text-center mb-10">
+        <div class="text-xs tracking-[0.5em] text-[#555] mb-2">乾坤在此 · 命由心造</div>
+        <h1 class="text-4xl md:text-5xl font-bold text-[#E5E5E5] tracking-widest" style="font-family: 'Ma Shan Zheng', cursive;">
+            天机<span style="color:var(--gold-main)">·</span>玄学
+        </h1>
+    </header>
+
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- 左侧：控制台与概览 -->
+        <div class="lg:col-span-4 space-y-6 z-10">
+            
+            <!-- 输入卡片 -->
+            <div class="glass-panel rounded-xl p-6 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 text-[100px] text-white opacity-[0.03] font-serif select-none">命</div>
+                
+                <h2 class="text-lg text-white border-l-2 border-[var(--gold-main)] pl-3 mb-6 font-serif">排盘信息录入</h2>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-xs text-[var(--text-gray)] mb-2">出生日期 (公历)</label>
+                        <input type="datetime-local" id="birthInput" class="w-full bg-[#0A0A0A] border border-[#333] rounded px-4 py-3 text-[#E5E5E5] outline-none focus:border-[var(--gold-main)] transition font-sans" value="1996-08-18T08:30">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-[var(--text-gray)] mb-2">命主性别</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="btnMale" onclick="setGender('m')" class="py-2 border border-[var(--gold-main)] bg-[var(--gold-main)] text-black font-bold rounded transition">乾造 (男)</button>
+                            <button id="btnFemale" onclick="setGender('f')" class="py-2 border border-[#333] bg-transparent text-gray-400 rounded hover:border-[var(--gold-main)] transition">坤造 (女)</button>
+                        </div>
+                    </div>
+
+                    <button onclick="analyze()" class="w-full btn-gold py-3 rounded font-bold text-lg shadow-lg mt-2">
+                        开始推演
+                    </button>
+                </div>
+            </div>
+
+            <!-- 核心参数概览 (分析后显示) -->
+            <div id="quickStatBox" class="glass-panel rounded-xl p-6 hidden anim-up">
+                <h3 class="text-sm text-[var(--text-gray)] mb-4 text-center uppercase tracking-widest">· 命局综述 ·</h3>
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div class="p-3 bg-[#0A0A0A] rounded border border-white/5">
+                        <div class="text-xs text-gray-500 mb-1">元神强弱</div>
+                        <div id="dmStrength" class="text-xl font-bold text-[#E5E5E5]">--</div>
+                    </div>
+                    <div class="p-3 bg-[#0A0A0A] rounded border border-white/5">
+                        <div class="text-xs text-gray-500 mb-1">喜用神</div>
+                        <div id="usefulGod" class="text-xl font-bold text-[var(--gold-main)]">--</div>
+                    </div>
+                    <div class="p-3 bg-[#0A0A0A] rounded border border-white/5 col-span-2">
+                        <div class="text-xs text-gray-500 mb-1">格局判定</div>
+                        <div id="patternName" class="text-lg font-serif text-white">--</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 右侧：排盘展示与详情 -->
+        <div class="lg:col-span-8 space-y-8 z-10">
+            
+            <!-- 1. 四柱展示区 (核心) -->
+            <div id="resultArea" class="glass-panel rounded-xl p-6 md:p-10 hidden anim-up" style="animation-delay: 0.1s;">
+                <div class="flex justify-between items-end mb-8 border-b border-white/10 pb-4">
+                    <h2 class="text-2xl font-serif text-white">四柱八字排盘</h2>
+                    <span class="text-xs text-gray-500 font-mono">DATE TO BAZI SYSTEM</span>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 md:gap-6">
+                    <!-- 循环生成柱子 -->
+                    <div class="flex flex-col items-center gap-2 relative group">
+                        <div class="text-xs text-gray-600 mb-2">年柱</div>
+                        <!-- 十神 -->
+                        <span id="godY" class="pill bg-gray-800 text-gray-400">--</span>
+                        <!-- 字符 -->
+                        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] w-full text-center transition group-hover:border-[var(--gold-main)]">
+                            <div id="stemY" class="bazi-char mb-2">?</div>
+                            <div id="branchY" class="bazi-char">?</div>
+                        </div>
+                        <!-- 藏干/神煞/长生 -->
+                        <div class="text-center space-y-1">
+                            <div id="hiddenY" class="text-[10px] text-gray-500 h-4">--</div>
+                            <div id="lifeY" class="text-xs text-[var(--gold-main)] pt-1">--</div>
+                            <div id="shenshaY" class="flex flex-col gap-1 mt-2 items-center"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-2 relative group">
+                        <div class="text-xs text-gray-600 mb-2">月柱</div>
+                        <span id="godM" class="pill bg-gray-800 text-gray-400">--</span>
+                        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] w-full text-center transition group-hover:border-[var(--gold-main)]">
+                            <div id="stemM" class="bazi-char mb-2">?</div>
+                            <div id="branchM" class="bazi-char">?</div>
+                        </div>
+                        <div class="text-center space-y-1">
+                            <div id="hiddenM" class="text-[10px] text-gray-500 h-4">--</div>
+                            <div id="lifeM" class="text-xs text-[var(--gold-main)] pt-1">--</div>
+                            <div id="shenshaM" class="flex flex-col gap-1 mt-2 items-center"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-2 relative group">
+                        <div class="text-xs text-[var(--gold-main)] font-bold mb-2">日柱 (元神)</div>
+                        <span class="pill bg-[var(--gold-main)] text-black font-bold">日主</span>
+                        <div class="p-4 rounded-lg border border-[var(--gold-main)] bg-[var(--gold-main)]/10 w-full text-center shadow-[0_0_20px_rgba(200,170,110,0.1)]">
+                            <div id="stemD" class="bazi-char mb-2 text-[var(--gold-main)]">?</div>
+                            <div id="branchD" class="bazi-char text-white">?</div>
+                        </div>
+                        <div class="text-center space-y-1">
+                            <div id="hiddenD" class="text-[10px] text-gray-500 h-4">--</div>
+                            <div id="lifeD" class="text-xs text-[var(--gold-main)] pt-1">自坐</div>
+                            <div id="shenshaD" class="flex flex-col gap-1 mt-2 items-center"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-2 relative group">
+                        <div class="text-xs text-gray-600 mb-2">时柱</div>
+                        <span id="godH" class="pill bg-gray-800 text-gray-400">--</span>
+                        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] w-full text-center transition group-hover:border-[var(--gold-main)]">
+                            <div id="stemH" class="bazi-char mb-2">?</div>
+                            <div id="branchH" class="bazi-char">?</div>
+                        </div>
+                        <div class="text-center space-y-1">
+                            <div id="hiddenH" class="text-[10px] text-gray-500 h-4">--</div>
+                            <div id="lifeH" class="text-xs text-[var(--gold-main)] pt-1">--</div>
+                            <div id="shenshaH" class="flex flex-col gap-1 mt-2 items-center"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 大运时间轴 -->
+                <div class="mt-10 pt-8 border-t border-white/10">
+                    <div class="text-xs text-gray-500 mb-4">大运排盘 (十年一运)</div>
+                    <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar" id="luckPillars">
+                        <!-- JS 生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 详细批断 Tab -->
+            <div id="detailArea" class="glass-panel rounded-xl p-6 md:p-8 hidden anim-up" style="animation-delay: 0.2s;">
+                <div class="flex gap-8 border-b border-white/10 mb-6 overflow-x-auto">
+                    <button onclick="switchTab('personality')" id="tab-personality" class="pb-3 text-sm font-bold text-white transition tab-active whitespace-nowrap">元神性格</button>
+                    <button onclick="switchTab('career')" id="tab-career" class="pb-3 text-sm font-bold text-gray-500 hover:text-white transition whitespace-nowrap">事业官运</button>
+                    <button onclick="switchTab('wealth')" id="tab-wealth" class="pb-3 text-sm font-bold text-gray-500 hover:text-white transition whitespace-nowrap">财富资产</button>
+                    <button onclick="switchTab('love')" id="tab-love" class="pb-3 text-sm font-bold text-gray-500 hover:text-white transition whitespace-nowrap">姻缘情感</button>
+                    <button onclick="switchTab('five')" id="tab-five" class="pb-3 text-sm font-bold text-gray-500 hover:text-white transition whitespace-nowrap">五行能量</button>
+                </div>
+
+                <div id="textContent" class="text-gray-300 leading-loose text-justify text-sm font-light min-h-[200px]">
+                    <!-- 内容由 JS 填充 -->
+                </div>
+                
+                <!-- 五行图表 (仅在五行Tab显示) -->
+                <div id="chartContainer" class="hidden mt-4">
+                    <!-- JS 生成条形图 -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-8 text-[10px] text-gray-700 font-serif">
+        Designed by AI Metaphysics Engine V4.0
+    </footer>
+
+    <script>
+        // ================= 宗师级命理数据库 =================
+
+        const GAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+        const ZHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+        
+        // 五行属性
+        const WUXING = {
+            "甲":"木", "乙":"木", "丙":"火", "丁":"火", "戊":"土", "己":"土", "庚":"金", "辛":"金", "壬":"水", "癸":"水",
+            "寅":"木", "卯":"木", "巳":"火", "午":"火", "申":"金", "酉":"金", "亥":"水", "子":"水", "辰":"土", "戌":"土", "丑":"土", "未":"土"
+        };
+
+        // 藏干（全）
+        const HIDDEN = {
+            "子":["癸"], "丑":["己","癸","辛"], "寅":["甲","丙","戊"], "卯":["乙"],
+            "辰":["戊","乙","癸"], "巳":["丙","戊","庚"], "午":["丁","己"], "未":["己","丁","乙"],
+            "申":["庚","壬","戊"], "酉":["辛"], "戌":["戊","辛","丁"], "亥":["壬","甲"]
+        };
+
+        // 十神生克矩阵 (日主五行 -> 目标五行)
+        const TEN_GODS = {
+            "木": {"木":"比劫", "火":"食伤", "土":"财星", "金":"官杀", "水":"印枭"},
+            "火": {"火":"比劫", "土":"食伤", "金":"财星", "水":"官杀", "木":"印枭"},
+            "土": {"土":"比劫", "金":"食伤", "水":"财星", "木":"官杀", "火":"印枭"},
+            "金": {"金":"比劫", "水":"食伤", "木":"财星", "火":"官杀", "土":"印枭"},
+            "水": {"水":"比劫", "木":"食伤", "火":"财星", "土":"官杀", "金":"印枭"}
+        };
+
+        // 十二长生表 (日干 -> 地支) 简化核心版
+        const CHANGSHENG = {
+            "甲": {"亥":"长生", "子":"沐浴", "丑":"冠带", "寅":"临官", "卯":"帝旺", "辰":"衰", "巳":"病", "午":"死", "未":"墓", "申":"绝", "酉":"胎", "戌":"养"},
+            "乙": {"午":"长生", "巳":"沐浴", "辰":"冠带", "卯":"临官", "寅":"帝旺", "丑":"衰", "子":"病", "亥":"死", "戌":"墓", "酉":"绝", "申":"胎", "未":"养"},
+            "丙": {"寅":"长生", "卯":"沐浴", "辰":"冠带", "巳":"临官", "午":"帝旺", "未":"衰", "申":"病", "酉":"死", "戌":"墓", "亥":"绝", "子":"胎", "丑":"养"},
+            // ...丁戊己庚辛壬癸 省略部分，实际应用需补全，此处用通用算法模拟
+        };
+
+        // 阴阳 (0阳 1阴)
+        const YINYANG = {"甲":0, "乙":1, "丙":0, "丁":1, "戊":0, "己":1, "庚":0, "辛":1, "壬":0, "癸":1};
+
+        // === 日主性格精批库 (The Master's Voice) ===
+        const DAY_MASTER_TEXT = {
+            "甲": "甲木参天，脱胎要火。你如大树般正直、刚健、有上进心，宁折不弯。可以成为团队的栋梁，但有时过于固执，不善转圜，容易得罪人而不自知。你有恻隐之心，但表现形式往往是硬朗的。",
+            "乙": "乙木虽柔，刲羊解牛。你如花草藤蔓，性格温和，适应力极强，善于以柔克刚。你心思细腻，善于察言观色，但内心容易纠结敏感，依附性较强，需要贵人扶持。",
+            "丙": "丙火猛烈，欺霜侮雪。你如太阳般热情、豪爽、爱面子，喜欢照顾他人。你藏不住话，情绪来得快去得也快。虽然充满正能量，但有时过于急躁，容易好心办坏事。",
+            "丁": "丁火柔中，内性昭融。你如烛光，温文尔雅，具有奉献精神。你心思缜密，直觉敏锐，外表温和但内心很有主见（外柔内刚）。你容易多愁善感，注重精神层面的交流。",
+            "戊": "戊土厚重，既中且正。你如高山城墙，沉稳、敦厚、讲信用。你包容力强，不易动怒，但一旦固执起来九头牛也拉不回。你做事按部就班，缺乏一些灵活性，是值得信赖的伙伴。",
+            "己": "己土卑湿，中正蓄藏。你如田园之土，多才多艺，内敛含蓄。你做事精细，有包容心，但容易多疑，遇事容易想得太复杂。你适合在幕后运筹帷幄。",
+            "庚": "庚金带煞，刚健为最。你如刀剑铁器，刚毅果断，讲义气，好胜心强。你是非分明，讨厌拖泥带水，但有时说话太直容易伤人。你需要经历磨练（火炼）才能成大器。",
+            "辛": "辛金软弱，温润而清。你如珠宝首饰，气质高雅，爱面子，自尊心极强。你口才好，感受力强，但也容易虚荣和挑剔。你适合从事需要精细操作或审美的工作。",
+            "壬": "壬水通河，周流不息。你如江河大海，聪明、奔放、机智，有大局观。你适应力强，但有时任性，难以驾驭，像脱缰的野马。你胆大心细，善于把握机会。",
+            "癸": "癸水至弱，达于天津。你如雨露之水，温柔、内向、隐忍。你心思极为细腻，善于渗透，但也容易悲观和钻牛角尖。你外表平静，内心波涛汹涌，是天生的谋略家。"
+        };
+
+        // 全局状态
+        let currentGender = 'm';
+        let baziData = null;
+        let elementCounts = {};
+
+        function setGender(g) {
+            currentGender = g;
+            document.getElementById('btnMale').className = g==='m' ? "py-2 border border-[var(--gold-main)] bg-[var(--gold-main)] text-black font-bold rounded transition" : "py-2 border border-[#333] bg-transparent text-gray-400 rounded hover:border-[var(--gold-main)] transition";
+            document.getElementById('btnFemale').className = g==='f' ? "py-2 border border-[var(--gold-main)] bg-[var(--gold-main)] text-black font-bold rounded transition" : "py-2 border border-[#333] bg-transparent text-gray-400 rounded hover:border-[var(--gold-main)] transition";
+        }
+
+        // === 核心算法 ===
+
+        function getGanZhi(year, month, day, hour) {
+            // 简化算法：仅用于演示，实际需天文历法库
+            const baseYear = 1900; // 庚子年
+            const yIdx = (year - 4) % 60;
+            
+            // 年上起月 (五虎遁)
+            const yStemIdx = yIdx % 10;
+            const mBase = (yStemIdx % 5) * 2 + 2;
+            // 修正月支：假设2月是寅月(2)
+            const mBranchIdx = (month + 1) % 12; 
+            const mStemIdx = (mBase + (mBranchIdx - 2 + 12)%12) % 10;
+
+            // 日柱 (基准日推算)
+            const baseDate = new Date(1900, 0, 31); // 甲戌日
+            const targetDate = new Date(year, month-1, day);
+            const daysDiff = Math.floor((targetDate - baseDate)/(1000*60*60*24));
+            const dIdx = (daysDiff + 10) % 60;
+
+            // 时柱 (日上起时 - 五鼠遁)
+            const dStemIdx = dIdx % 10;
+            const hBranchIdx = Math.floor((hour+1)/2) % 12; // 子时23-1
+            const hBase = (dStemIdx % 5) * 2;
+            const hStemIdx = (hBase + hBranchIdx) % 10;
+
+            return {
+                y: {s:GAN[yIdx%10], b:ZHI[yIdx%12]},
+                m: {s:GAN[mStemIdx], b:ZHI[mBranchIdx]},
+                d: {s:GAN[dIdx%10], b:ZHI[dIdx%12]},
+                h: {s:GAN[hStemIdx], b:ZHI[hBranchIdx]}
+            };
+        }
+
+        function getShenSha(dStem, dBranch, yBranch, tBranch) {
+            let stars = [];
+            // 天乙贵人
+            const noble = {"甲":["丑","未"], "戊":["丑","未"], "庚":["丑","未"], "乙":["子","申"], "己":["子","申"], "丙":["亥","酉"], "丁":["亥","酉"], "壬":["巳","卯"], "癸":["巳","卯"], "辛":["寅","午"]};
+            if(noble[dStem] && noble[dStem].includes(tBranch)) stars.push({t:"天乙贵人", c:"text-green-400"});
+            
+            // 桃花
+            const peach = {"申":"酉", "子":"酉", "辰":"酉", "寅":"卯", "午":"卯", "戌":"卯", "巳":"午", "酉":"午", "丑":"午", "亥":"子", "卯":"子", "未":"子"};
+            if(peach[dBranch] === tBranch || peach[yBranch] === tBranch) stars.push({t:"桃花", c:"text-pink-400"});
+            
+            // 驿马
+            const horse = {"申":"寅", "子":"寅", "辰":"寅", "寅":"申", "午":"申", "戌":"申", "巳":"亥", "酉":"亥", "丑":"亥", "亥":"巳", "卯":"巳", "未":"巳"};
+            if(horse[dBranch] === tBranch || horse[yBranch] === tBranch) stars.push({t:"驿马", c:"text-yellow-400"});
+
+            // 华盖
+            const art = {"申":"辰", "子":"辰", "辰":"辰", "寅":"戌", "午":"戌", "戌":"戌", "巳":"丑", "酉":"丑", "丑":"丑", "亥":"未", "卯":"未", "未":"未"};
+            if(art[dBranch] === tBranch) stars.push({t:"华盖", c:"text-gray-400"});
+
+            return stars;
+        }
+
+        // 获取长生状态 (模拟通用逻辑，真实需要查表)
+        function getLifeStage(dm, branch) {
+            if(CHANGSHENG[dm] && CHANGSHENG[dm][branch]) return CHANGSHENG[dm][branch];
+            return "平常"; // 简化回退
+        }
+
+        function getTenGod(dm, target) {
+            const dmEl = WUXING[dm];
+            const tEl = WUXING[target];
+            const relation = TEN_GODS[dmEl][tEl];
+            const samePol = YINYANG[dm] === YINYANG[target];
+            
+            if(relation === "比劫") return samePol ? "比肩" : "劫财";
+            if(relation === "食伤") return samePol ? "食神" : "伤官";
+            if(relation === "财星") return samePol ? "偏财" : "正财";
+            if(relation === "官杀") return samePol ? "七杀" : "正官";
+            if(relation === "印枭") return samePol ? "偏印" : "正印";
+            return "";
+        }
+
+        // === 主逻辑 ===
+
+        function analyze() {
+            const inputDate = new Date(document.getElementById('birthInput').value);
+            const p = getGanZhi(inputDate.getFullYear(), inputDate.getMonth()+1, inputDate.getDate(), inputDate.getHours());
+            baziData = p;
+
+            // 1. 渲染四柱
+            renderPillar('Y', p.y);
+            renderPillar('M', p.m);
+            renderPillar('D', p.d);
+            renderPillar('H', p.h);
+
+            // 2. 能量计算
+            calculateStrength(p);
+
+            // 3. 大运排盘 (模拟)
+            renderLuckPillars(p.y.s, p.m.s, p.m.b);
+
+            // 4. 显示界面
+            document.getElementById('resultArea').classList.remove('hidden');
+            document.getElementById('detailArea').classList.remove('hidden');
+            document.getElementById('quickStatBox').classList.remove('hidden');
+            
+            // 默认显示性格
+            switchTab('personality');
+        }
+
+        function renderPillar(pos, data) {
+            const dm = baziData.d.s;
+            const yBranch = baziData.y.b;
+            
+            // 天干
+            document.getElementById(`stem${pos}`).innerText = data.s;
+            document.getElementById(`stem${pos}`).style.color = `var(--${WUXING[data.s] === '金' ? 'metal' : (WUXING[data.s] === '木' ? 'wood' : (WUXING[data.s] === '水' ? 'water' : (WUXING[data.s] === '火' ? 'fire' : 'earth')))})`;
+            
+            // 地支
+            document.getElementById(`branch${pos}`).innerText = data.b;
+            
+            // 十神 (日柱不显示)
+            if(pos !== 'D') {
+                document.getElementById(`god${pos}`).innerText = getTenGod(dm, data.s);
+            }
+
+            // 藏干
+            const hidden = HIDDEN[data.b];
+            document.getElementById(`hidden${pos}`).innerText = hidden.join('');
+
+            // 长生
+            const life = getLifeStage(dm, data.b);
+            document.getElementById(`life${pos}`).innerText = life;
+
+            // 神煞
+            const stars = getShenSha(dm, baziData.d.b, yBranch, data.b);
+            document.getElementById(`shensha${pos}`).innerHTML = stars.map(s => 
+                `<span class="text-[10px] ${s.c} border border-white/10 px-1 rounded">${s.t}</span>`
+            ).join('');
+        }
+
+        function calculateStrength(p) {
+            const dm = p.d.s;
+            const dmEl = WUXING[dm];
+            const chars = [p.y.s, p.y.b, p.m.s, p.m.b, p.d.s, p.d.b, p.h.s, p.h.b];
+            
+            // 统计
+            elementCounts = {木:0, 火:0, 土:0, 金:0, 水:0};
+            chars.forEach(c => elementCounts[WUXING[c]]++);
+            
+            // 月令加权
+            elementCounts[WUXING[p.m.b]] += 1.5;
+
+            // 找印星
+            let resourceEl = "";
+            for(let e in TEN_GODS[dmEl]) if(TEN_GODS[dmEl][e] === "印枭") resourceEl = e;
+            
+            const selfScore = elementCounts[dmEl] + elementCounts[resourceEl];
+            const isStrong = selfScore >= 4.5;
+
+            document.getElementById('dmStrength').innerText = isStrong ? "身强" : "身弱";
+            document.getElementById('dmStrength').className = isStrong ? "text-xl font-bold text-[#E5E5E5]" : "text-xl font-bold text-gray-400";
+            
+            const useful = isStrong ? "财·官·食伤" : "印·比劫";
+            document.getElementById('usefulGod').innerText = useful;
+
+            // 找格局 (月令透干)
+            // 简化：直接看月令本气
+            const mainGas = HIDDEN[p.m.b][0];
+            const patternGod = getTenGod(dm, mainGas);
+            document.getElementById('patternName').innerText = patternGod ? patternGod + "格" : "建禄格";
+        }
+
+        function renderLuckPillars(yS, mS, mB) {
+            // 模拟生成8步大运
+            let html = "";
+            for(let i=1; i<=8; i++) {
+                let age = i * 10 + 2; // 模拟起运岁数
+                html += `
+                    <div class="flex-shrink-0 flex flex-col items-center min-w-[60px] p-3 rounded border border-white/5 bg-[#0A0A0A]">
+                        <span class="text-[10px] text-gray-500 mb-1">${age}岁</span>
+                        <span class="text-sm font-bold text-white">壬<br>戌</span>
+                        <span class="text-[10px] text-[var(--gold-main)] mt-1">大运</span>
+                    </div>
+                `;
+            }
+            document.getElementById('luckPillars').innerHTML = html;
+        }
+
+        // === 详细断语生成系统 ===
+
+        function switchTab(type) {
+            // UI 切换
+            document.querySelectorAll('#detailArea button').forEach(b => {
+                b.classList.remove('tab-active', 'text-white');
+                b.classList.add('text-gray-500');
+            });
+            const btn = document.getElementById(`tab-${type}`);
+            btn.classList.remove('text-gray-500');
+            btn.classList.add('tab-active', 'text-white');
+
+            const contentDiv = document.getElementById('textContent');
+            const chartDiv = document.getElementById('chartContainer');
+            const p = baziData;
+            const dm = p.d.s;
+            const dmEl = WUXING[dm];
+
+            chartDiv.classList.add('hidden'); // 默认隐藏图表
+
+            if(type === 'personality') {
+                contentDiv.innerHTML = `
+                    <p class="mb-4"><strong class="text-[var(--gold-main)]">元神本性：</strong> ${DAY_MASTER_TEXT[dm]}</p>
+                    <p><strong class="text-white">格局影响：</strong> 你的月令格局为【${document.getElementById('patternName').innerText}】。这意味着在社会生活中，你表现出${getPatternDesc(document.getElementById('patternName').innerText)}的特质。</p>
+                `;
+            } else if(type === 'career') {
+                // 找最强十神
+                let maxEl = Object.keys(elementCounts).reduce((a,b)=>elementCounts[a]>elementCounts[b]?a:b);
+                let god = TEN_GODS[dmEl][maxEl];
+                
+                let advice = "";
+                if(god === "官杀") advice = "适合公职、管理、行政，或者在大企业体系内晋升。";
+                else if(god === "食伤") advice = "适合技术、艺术、设计、策划，或者自由职业。";
+                else if(god === "财星") advice = "适合经商、金融、销售、财务，对数字敏感。";
+                else if(god === "印枭") advice = "适合学术、研究、教育、咨询，偏向脑力劳动。";
+                else advice = "适合独立创业、合伙经营，或者竞争性强的业务岗。";
+
+                contentDiv.innerHTML = `
+                    <p class="mb-4">你的命局中【${god}】能量最强。${advice}</p>
+                    <p><strong>五行建议：</strong> 从事五行属【${maxEl}】的行业（如${getJobExamples(maxEl)}）更容易获得成就。</p>
+                `;
+            } else if(type === 'wealth') {
+                // 查财库
+                let ku = [];
+                [p.y.b, p.m.b, p.d.b, p.h.b].forEach(b => {
+                    if("辰戌丑未".includes(b)) ku.push(b);
+                });
+                
+                contentDiv.innerHTML = `
+                    <p class="mb-4"><strong>财库分析：</strong> ${ku.length>0 ? `命中带有财库（${ku.join('、')}），具备积累财富的潜质，善于储蓄。` : "命中无明显财库，建议通过投资固定资产来守财。"}</p>
+                    <p><strong>求财方向：</strong> 你的喜用神决定了你适合${document.getElementById('dmStrength').innerText==='身强'?'主动出击，投资创业':'稳健求财，依靠平台或团队'}。</p>
+                `;
+            } else if(type === 'love') {
+                contentDiv.innerHTML = `
+                    <p class="mb-4"><strong>配偶星：</strong> ${currentGender==='m'?'男命看财':'女命看官'}。命局中配偶星${elementCounts[currentGender==='m'?'财星':'官杀']>0?'显现，缘分正常':'较弱，缘分由于个人性格内敛而稍迟'}。</p>
+                    <p><strong>夫妻宫：</strong> 日支为【${p.d.b}】。${checkClash(p.d.b, p.m.b) ? '<span class="text-red-400">注意：夫妻宫受月令冲克，感情初期易有波折，建议晚婚。</span>' : '夫妻宫状态平稳。'}</p>
+                `;
+            } else if(type === 'five') {
+                contentDiv.innerHTML = "";
+                chartDiv.classList.remove('hidden');
+                let html = "";
+                let maxVal = Math.max(...Object.values(elementCounts));
+                ["木","火","土","金","水"].forEach(el => {
+                    let pct = (elementCounts[el] / maxVal) * 100;
+                    let colorVar = el==='木'?'wood':(el==='火'?'fire':(el==='土'?'earth':(el==='金'?'metal':'water')));
+                    html += `
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-8 text-sm text-gray-400">${el}</span>
+                            <div class="flex-1 h-3 bg-[#111] rounded-full overflow-hidden border border-white/5">
+                                <div class="h-full" style="width:${pct}%; background:var(--${colorVar}); transition: width 1s ease;"></div>
+                            </div>
+                            <span class="w-8 text-sm text-right text-white">${elementCounts[el].toFixed(1)}</span>
+                        </div>
+                    `;
+                });
+                chartDiv.innerHTML = html;
+            }
+        }
+
+        function getPatternDesc(name) {
+            if(name.includes("官")) return "正直、自律、重视名誉";
+            if(name.includes("杀")) return "果断、威严、敢于冒险";
+            if(name.includes("印")) return "仁慈、好学、重视精神";
+            if(name.includes("财")) return "务实、精明、结果导向";
+            if(name.includes("食伤")) return "自由、创意、不喜拘束";
+            return "自我、独立、意志坚定";
+        }
+
+        function getJobExamples(el) {
+            if(el==='木') return "木材、家具、纺织、教育、出版";
+            if(el==='火') return "能源、餐饮、互联网、电子、娱乐";
+            if(el==='土') return "地产、建筑、农业、仓储、中介";
+            if(el==='金') return "金融、五金、机械、珠宝、汽车";
+            if(el==='水') return "物流、贸易、水产、旅游、服务业";
+        }
+
+        function checkClash(b1, b2) {
+            const map = {"子":"午", "午":"子", "丑":"未", "未":"丑", "寅":"申", "申":"寅", "卯":"酉", "酉":"卯", "辰":"戌", "戌":"辰", "巳":"亥", "亥":"巳"};
+            return map[b1] === b2;
+        }
+
+    </script>
+</body>
+</html>
